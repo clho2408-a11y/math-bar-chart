@@ -1,0 +1,2693 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>數學勇者傳說 ⚔️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Cinzel:wght@600;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg-deep: #0b0e1f;
+  --bg-mid:  #161a36;
+  --bg-light: #1f2447;
+  --gold:    #ffce3a;
+  --gold-glow: rgba(255,206,58,0.5);
+  --crimson: #e63946;
+  --emerald: #2ec27e;
+  --azure:   #4cc9f0;
+  --violet:  #b14aed;
+  --parchment: #f4e8c8;
+
+  --rare-common: #c8c8d0;
+  --rare-rare:   #4cc9f0;
+  --rare-epic:   #b14aed;
+  --rare-legend: #ffce3a;
+}
+
+html, body {
+  font-family: "Noto Sans TC", sans-serif;
+  background: var(--bg-deep);
+  color: #fff;
+  overflow-x: hidden;
+  user-select: none;
+  min-height: 100vh;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(177,74,237,0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 70%, rgba(76,201,240,0.12) 0%, transparent 50%),
+    linear-gradient(180deg, #0b0e1f 0%, #161a36 100%);
+  background-attachment: fixed;
+}
+
+/* ── 星空閃爍 ── */
+.stars {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0;
+}
+
+.star {
+  position: absolute;
+  width: 2px; height: 2px;
+  background: white;
+  border-radius: 50%;
+  animation: twinkle 3s infinite;
+}
+
+@keyframes twinkle {
+  0%,100% { opacity: 0.2; transform: scale(0.8); }
+  50%     { opacity: 1;   transform: scale(1.3); }
+}
+
+/* ── 容器 ── */
+#app {
+  position: relative;
+  z-index: 1;
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+
+/* ─────────────── 頂部 HUD ─────────────── */
+.hud {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: linear-gradient(180deg, rgba(11,14,31,0.98), rgba(11,14,31,0.85));
+  backdrop-filter: blur(15px);
+  border-bottom: 2px solid rgba(255,206,58,0.25);
+  padding: 12px 16px;
+}
+
+.hud-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud-stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.92em;
+}
+
+.hud-stat .icon {
+  font-size: 1.1em;
+}
+
+.gold-pill {
+  background: linear-gradient(135deg, rgba(255,206,58,0.25), rgba(255,206,58,0.1));
+  border: 1px solid rgba(255,206,58,0.5);
+  padding: 5px 12px;
+  border-radius: 50px;
+  color: var(--gold);
+}
+
+.gem-pill {
+  background: linear-gradient(135deg, rgba(76,201,240,0.25), rgba(76,201,240,0.1));
+  border: 1px solid rgba(76,201,240,0.5);
+  padding: 5px 12px;
+  border-radius: 50px;
+  color: var(--azure);
+}
+
+/* HP/XP 條 */
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.78em;
+  font-weight: 700;
+}
+
+.bar-row .label {
+  width: 38px;
+  text-align: right;
+  letter-spacing: 1px;
+}
+
+.bar-track {
+  flex: 1;
+  height: 12px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 50px;
+  overflow: hidden;
+  position: relative;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 50px;
+  transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.bar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.bar-fill.hp  { background: linear-gradient(90deg, #f72d3a, #ff7e60); }
+.bar-fill.xp  { background: linear-gradient(90deg, #4cc9f0, #b14aed); }
+
+.bar-value {
+  font-size: 0.95em;
+  color: rgba(255,255,255,0.7);
+  min-width: 50px;
+}
+
+/* ─────────────── 視圖切換 ─────────────── */
+.view {
+  padding: 20px 16px;
+  animation: fadeIn 0.35s ease;
+}
+
+.view.hidden { display: none; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─────────────── 標題裝飾 ─────────────── */
+.title-banner {
+  text-align: center;
+  margin: 10px 0 24px;
+}
+
+.title-banner h1 {
+  font-family: "Cinzel", serif;
+  font-size: 1.7em;
+  font-weight: 800;
+  letter-spacing: 4px;
+  background: linear-gradient(180deg, #ffce3a 0%, #ff8a3a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 8px rgba(255,206,58,0.4));
+}
+
+.title-banner .ornament {
+  font-size: 1.2em;
+  color: rgba(255,206,58,0.6);
+  margin-top: -2px;
+  letter-spacing: 8px;
+}
+
+.title-banner .subtitle {
+  font-size: 0.85em;
+  color: rgba(255,255,255,0.55);
+  margin-top: 4px;
+  letter-spacing: 3px;
+}
+
+/* ─────────────── 主畫面 ─────────────── */
+.hero-stage {
+  text-align: center;
+  margin: 10px 0 30px;
+  position: relative;
+}
+
+.hero-stage .hero-emoji {
+  font-size: 5em;
+  filter: drop-shadow(0 4px 12px rgba(255,206,58,0.4));
+  animation: floaty 3s ease-in-out infinite;
+}
+
+@keyframes floaty {
+  0%,100% { transform: translateY(0); }
+  50%     { transform: translateY(-8px); }
+}
+
+.hero-stage .name-plate {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 5px 16px;
+  background: linear-gradient(135deg, rgba(255,206,58,0.2), rgba(255,206,58,0.05));
+  border: 1px solid rgba(255,206,58,0.4);
+  border-radius: 8px;
+  font-family: "Cinzel", serif;
+  letter-spacing: 2px;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.lvl-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--violet), #6c2bd9);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 0.85em;
+  margin-right: 6px;
+  font-weight: 700;
+}
+
+/* ─────────────── 主選單 ─────────────── */
+.menu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.menu-btn {
+  position: relative;
+  padding: 18px 12px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03));
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 16px;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-align: center;
+  font-family: inherit;
+  overflow: hidden;
+}
+
+.menu-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.08));
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.menu-btn:hover::before { opacity: 1; }
+
+.menu-btn:hover {
+  border-color: var(--gold);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(255,206,58,0.15);
+}
+
+.menu-btn:active { transform: translateY(0); }
+
+.menu-btn .menu-icon {
+  font-size: 2.2em;
+  display: block;
+  margin-bottom: 6px;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+}
+
+.menu-btn .menu-label {
+  font-size: 0.9em;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.menu-btn .menu-sub {
+  font-size: 0.7em;
+  color: rgba(255,255,255,0.5);
+  margin-top: 2px;
+}
+
+.menu-btn.featured {
+  background: linear-gradient(135deg, rgba(255,206,58,0.3), rgba(255,138,58,0.15));
+  border-color: rgba(255,206,58,0.6);
+}
+
+.menu-btn.featured .menu-label { color: var(--gold); }
+
+/* ─────────────── 章節地圖 ─────────────── */
+.chapter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.chapter-card {
+  position: relative;
+  padding: 18px 16px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.12);
+  cursor: pointer;
+  transition: all 0.25s;
+  overflow: hidden;
+}
+
+.chapter-card.unlocked:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+  box-shadow: 0 8px 25px rgba(255,206,58,0.15);
+}
+
+.chapter-card.locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(0.8);
+}
+
+.chapter-card .chap-num {
+  font-family: "Cinzel", serif;
+  color: var(--gold);
+  font-size: 0.85em;
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+
+.chapter-card .chap-name {
+  font-size: 1.3em;
+  font-weight: 800;
+  margin: 4px 0 8px;
+  letter-spacing: 1px;
+}
+
+.chapter-card .chap-desc {
+  font-size: 0.85em;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.5;
+}
+
+.chapter-card .chap-progress {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8em;
+}
+
+.chapter-card .chap-progress .prog-track {
+  flex: 1;
+  height: 6px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.chapter-card .chap-progress .prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), #ff8a3a);
+  transition: width 0.4s;
+}
+
+.chap-emoji {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 3em;
+  opacity: 0.7;
+}
+
+.chap-lock {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 2em;
+}
+
+/* ─────────────── 怪物選擇 ─────────────── */
+.monster-select-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.monster-card {
+  position: relative;
+  padding: 14px 8px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+
+.monster-card.boss {
+  background: linear-gradient(180deg, rgba(230,57,70,0.2), rgba(230,57,70,0.05));
+  border-color: rgba(230,57,70,0.5);
+  grid-column: span 2;
+}
+
+.monster-card.defeated {
+  opacity: 0.4;
+}
+
+.monster-card:hover:not(.defeated) {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+}
+
+.monster-card .mon-emoji { font-size: 2.4em; }
+.monster-card .mon-name {
+  font-size: 0.85em;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.monster-card.boss .mon-name { color: #ff7e60; }
+
+.monster-card .mon-status {
+  font-size: 0.7em;
+  color: rgba(255,255,255,0.4);
+  margin-top: 2px;
+}
+
+/* ─────────────── 戰鬥畫面 ─────────────── */
+.battle-stage {
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.4) 100%),
+    radial-gradient(ellipse at 50% 80%, rgba(177,74,237,0.2) 0%, transparent 60%);
+  border-radius: 18px;
+  padding: 24px 18px;
+  text-align: center;
+  margin-bottom: 16px;
+  border: 1px solid rgba(255,255,255,0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.battle-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0px, transparent 2px, transparent 4px);
+  pointer-events: none;
+}
+
+.monster-display {
+  display: inline-block;
+  font-size: 5.5em;
+  filter: drop-shadow(0 4px 18px rgba(255,255,255,0.15));
+  animation: monsterFloat 2.4s ease-in-out infinite;
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes monsterFloat {
+  0%,100% { transform: translateY(0) scale(1); }
+  50%     { transform: translateY(-6px) scale(1.04); }
+}
+
+.monster-display.hit {
+  animation: monsterHit 0.4s;
+}
+
+@keyframes monsterHit {
+  0%   { transform: translateX(0); filter: drop-shadow(0 0 0 #fff) brightness(2); }
+  25%  { transform: translateX(-8px); filter: hue-rotate(180deg) brightness(2); }
+  50%  { transform: translateX(8px); }
+  75%  { transform: translateX(-4px); }
+  100% { transform: translateX(0); filter: brightness(1); }
+}
+
+.monster-name {
+  font-family: "Cinzel", serif;
+  margin-top: 6px;
+  font-size: 1.15em;
+  letter-spacing: 2px;
+  font-weight: 700;
+  color: var(--parchment);
+}
+
+.monster-hp-track {
+  margin: 8px auto 0;
+  width: 80%;
+  height: 14px;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(230,57,70,0.5);
+  border-radius: 50px;
+  overflow: hidden;
+  position: relative;
+}
+
+.monster-hp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f72d3a, #ff7e60);
+  transition: width 0.5s ease-out;
+}
+
+.monster-hp-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7em;
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+}
+
+/* 浮動傷害數字 */
+.dmg-float {
+  position: absolute;
+  font-size: 1.8em;
+  font-weight: 900;
+  color: #ffce3a;
+  text-shadow: 0 2px 0 #b14a00, 0 0 12px rgba(255,206,58,0.7);
+  font-family: "Cinzel", serif;
+  pointer-events: none;
+  animation: dmgFloat 1s ease-out forwards;
+}
+
+@keyframes dmgFloat {
+  0%   { opacity: 1; transform: translateY(0) scale(0.8); }
+  20%  { transform: translateY(-15px) scale(1.4); }
+  100% { opacity: 0; transform: translateY(-60px) scale(1); }
+}
+
+.dmg-float.crit {
+  color: #ff5050;
+  text-shadow: 0 2px 0 #800, 0 0 18px rgba(255,80,80,0.9);
+  font-size: 2.4em;
+}
+
+/* ─────────────── 題目卡 ─────────────── */
+.q-card {
+  background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+  border: 1px solid rgba(255,206,58,0.3);
+  border-left: 4px solid var(--gold);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  font-size: 0.95em;
+  line-height: 1.6;
+}
+
+.q-card .hl {
+  background: rgba(255,206,58,0.2);
+  border: 1px solid rgba(255,206,58,0.4);
+  padding: 2px 7px;
+  border-radius: 5px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.q-card b { color: var(--azure); }
+
+/* 算式顯示 */
+.expr-box {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 12px 0;
+  text-align: center;
+  font-family: "Press Start 2P", "Courier New", monospace;
+  font-size: 1.4em;
+  letter-spacing: 2px;
+  color: #fff;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.expr-box .bracket { color: var(--azure); }
+.expr-box .times   { color: #ff8a3a; }
+.expr-box .plus    { color: var(--emerald); }
+.expr-box .minus   { color: var(--crimson); }
+.expr-box .blank   { color: var(--gold); }
+
+.scale-info {
+  text-align: center;
+  font-size: 0.8em;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 6px;
+}
+
+.scale-info .pill {
+  background: rgba(76,201,240,0.15);
+  border: 1px solid rgba(76,201,240,0.3);
+  padding: 3px 10px;
+  border-radius: 50px;
+  color: var(--azure);
+}
+
+/* ─────────────── 棒形圖（簡化版） ─────────────── */
+.chart-mini {
+  background: rgba(255,255,255,0.04);
+  border-radius: 12px;
+  padding: 14px 12px;
+  margin: 12px 0;
+}
+
+.chart-title {
+  text-align: center;
+  font-size: 0.95em;
+  font-weight: 700;
+  color: var(--azure);
+  margin-bottom: 8px;
+}
+
+.vchart-frame {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  grid-template-rows: 180px auto auto;
+  gap: 0;
+  position: relative;
+}
+
+.v-y-axis {
+  grid-column: 1; grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-right: 5px;
+  text-align: right;
+  font-size: 0.7em;
+  font-weight: 700;
+  color: rgba(255,255,255,0.7);
+  border-right: 2px solid rgba(255,255,255,0.5);
+}
+
+.v-bars-zone {
+  grid-column: 2; grid-row: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  padding: 0 6px;
+  border-bottom: 2px solid rgba(255,255,255,0.5);
+  gap: 4px;
+}
+
+.v-bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  position: relative;
+}
+
+.v-bar {
+  width: 70%;
+  max-width: 50px;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: inset 0 -3px 8px rgba(0,0,0,0.3);
+  position: relative;
+}
+
+.v-bar-value {
+  position: absolute;
+  top: -18px;
+  font-weight: 800;
+  font-size: 0.75em;
+  color: #fff;
+  background: rgba(0,0,0,0.5);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.v-x-labels {
+  grid-column: 2; grid-row: 2;
+  display: flex;
+  justify-content: space-around;
+  padding: 6px 6px 0;
+  gap: 4px;
+}
+
+.v-x-label-item {
+  flex: 1;
+  text-align: center;
+  font-size: 0.75em;
+}
+
+.v-x-emoji { font-size: 1.4em; }
+
+.v-x-name {
+  font-weight: 700;
+  font-size: 0.95em;
+  color: rgba(255,255,255,0.85);
+  margin-top: 1px;
+}
+
+.v-x-title {
+  grid-column: 1 / -1; grid-row: 3;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.8em;
+  color: var(--azure);
+  margin-top: 6px;
+  letter-spacing: 2px;
+}
+
+/* 頻數表（迷你版） */
+.freq-mini {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 0.85em;
+}
+
+.freq-mini th, .freq-mini td {
+  padding: 6px 10px;
+  border: 1px solid rgba(255,255,255,0.15);
+  text-align: center;
+}
+
+.freq-mini th {
+  background: rgba(76,201,240,0.2);
+  color: var(--azure);
+  font-weight: 800;
+}
+
+.freq-mini tr.target-row td {
+  background: rgba(255,206,58,0.18);
+}
+
+.freq-mini .qmark {
+  color: var(--crimson);
+  font-size: 1.4em;
+  font-weight: 900;
+}
+
+/* ─────────────── 答題選項 ─────────────── */
+.opts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.opt-btn {
+  padding: 16px 8px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+  border: 2px solid rgba(255,255,255,0.18);
+  border-radius: 12px;
+  color: #fff;
+  font-size: 1.2em;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.18s;
+  font-family: "Press Start 2P", "Courier New", monospace;
+  letter-spacing: 1px;
+}
+
+.opt-btn:hover:not(:disabled) {
+  background: rgba(255,206,58,0.2);
+  border-color: var(--gold);
+  transform: scale(1.03);
+}
+
+.opt-btn:disabled { cursor: default; }
+
+.opt-btn.correct {
+  background: linear-gradient(180deg, rgba(46,194,126,0.4), rgba(46,194,126,0.15));
+  border-color: var(--emerald);
+  color: var(--emerald);
+  animation: pop 0.4s;
+}
+
+.opt-btn.wrong {
+  background: linear-gradient(180deg, rgba(230,57,70,0.4), rgba(230,57,70,0.15));
+  border-color: var(--crimson);
+  color: var(--crimson);
+  animation: shake 0.4s;
+}
+
+@keyframes pop {
+  0%,100% { transform: scale(1); }
+  50%     { transform: scale(1.12); }
+}
+
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  25%     { transform: translateX(-6px); }
+  75%     { transform: translateX(6px); }
+}
+
+/* ─────────────── 戰鬥提示 ── */
+.battle-hint {
+  background: rgba(76,201,240,0.1);
+  border: 1px solid rgba(76,201,240,0.3);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.8em;
+  color: rgba(255,255,255,0.75);
+  margin-bottom: 10px;
+}
+
+.battle-hint b { color: var(--azure); }
+
+/* ─────────────── 戰鬥指示條 ── */
+.battle-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 14px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 10px;
+  margin: 10px 0;
+  font-size: 0.85em;
+}
+
+.battle-strip .combo {
+  color: var(--gold);
+  font-weight: 800;
+}
+
+.battle-strip .combo.zero { color: rgba(255,255,255,0.4); }
+
+.combo-spark {
+  display: inline-block;
+  margin-left: 4px;
+}
+
+/* ─────────────── 卡冊 ─────────────── */
+.cards-stats {
+  display: flex;
+  justify-content: space-around;
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px;
+  padding: 10px;
+  margin: 10px 0 18px;
+  font-size: 0.85em;
+}
+
+.cards-stats .stat-item .v {
+  font-family: "Cinzel", serif;
+  font-size: 1.4em;
+  font-weight: 800;
+  display: block;
+}
+
+.cards-stats .stat-item .l {
+  color: rgba(255,255,255,0.5);
+  font-size: 0.85em;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.card-item {
+  position: relative;
+  aspect-ratio: 3/4;
+  border-radius: 10px;
+  border: 2px solid;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  overflow: hidden;
+}
+
+.card-item.locked {
+  background: linear-gradient(135deg, #1a1d35, #0f1124);
+  border-color: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.2);
+}
+
+.card-item.locked .card-emoji { filter: brightness(0) invert(0.2); }
+
+.card-item.unlocked-common {
+  background: linear-gradient(135deg, rgba(200,200,208,0.2), rgba(200,200,208,0.05));
+  border-color: var(--rare-common);
+}
+
+.card-item.unlocked-rare {
+  background: linear-gradient(135deg, rgba(76,201,240,0.25), rgba(76,201,240,0.08));
+  border-color: var(--rare-rare);
+  box-shadow: 0 0 12px rgba(76,201,240,0.25);
+}
+
+.card-item.unlocked-epic {
+  background: linear-gradient(135deg, rgba(177,74,237,0.25), rgba(177,74,237,0.08));
+  border-color: var(--rare-epic);
+  box-shadow: 0 0 14px rgba(177,74,237,0.35);
+}
+
+.card-item.unlocked-legend {
+  background: linear-gradient(135deg, rgba(255,206,58,0.3), rgba(255,138,58,0.1));
+  border-color: var(--rare-legend);
+  box-shadow: 0 0 18px rgba(255,206,58,0.45);
+  animation: legendGlow 2.4s infinite;
+}
+
+@keyframes legendGlow {
+  0%,100% { box-shadow: 0 0 18px rgba(255,206,58,0.45); }
+  50%     { box-shadow: 0 0 28px rgba(255,206,58,0.7); }
+}
+
+.card-item:hover { transform: translateY(-3px); }
+
+.card-emoji {
+  font-size: 2.2em;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+}
+
+.card-name {
+  font-size: 0.7em;
+  font-weight: 700;
+  text-align: center;
+  margin-top: 4px;
+  line-height: 1.2;
+}
+
+.card-rarity-tag {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-size: 0.6em;
+  padding: 1px 5px;
+  border-radius: 8px;
+  background: rgba(0,0,0,0.5);
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+/* ─────────────── 商店 / 盲盒 ─────────────── */
+.shop-banner {
+  background: linear-gradient(135deg, rgba(177,74,237,0.3), rgba(76,201,240,0.15));
+  border: 1px solid rgba(177,74,237,0.5);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 18px;
+  text-align: center;
+  font-size: 0.85em;
+  color: rgba(255,255,255,0.85);
+  line-height: 1.6;
+}
+
+.shop-banner b { color: var(--gold); }
+
+.box-list {
+  display: grid;
+  gap: 14px;
+}
+
+.box-item {
+  position: relative;
+  padding: 18px 18px 18px 100px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+
+.box-item:hover { transform: translateY(-3px); border-color: var(--gold); }
+
+.box-item .box-icon {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 4em;
+  filter: drop-shadow(0 2px 8px rgba(255,255,255,0.2));
+}
+
+.box-item .box-name {
+  font-family: "Cinzel", serif;
+  font-size: 1.15em;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.box-item .box-desc {
+  font-size: 0.78em;
+  color: rgba(255,255,255,0.6);
+  margin: 4px 0 8px;
+  line-height: 1.45;
+}
+
+.box-item .box-price {
+  display: inline-block;
+  background: linear-gradient(135deg, rgba(255,206,58,0.3), rgba(255,206,58,0.1));
+  border: 1px solid rgba(255,206,58,0.5);
+  padding: 4px 12px;
+  border-radius: 50px;
+  font-weight: 800;
+  color: var(--gold);
+  font-size: 0.9em;
+}
+
+.box-item.silver .box-icon  { animation: floaty 3s infinite; }
+.box-item.golden { border-color: rgba(255,206,58,0.5); }
+.box-item.golden .box-icon  { filter: drop-shadow(0 0 12px rgba(255,206,58,0.6)); }
+
+/* 盲盒開啟動畫 */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s;
+}
+
+.modal-overlay.hidden { display: none; }
+
+.box-open-stage {
+  text-align: center;
+  position: relative;
+}
+
+.box-3d {
+  font-size: 8em;
+  display: inline-block;
+  filter: drop-shadow(0 6px 20px rgba(255,206,58,0.6));
+  animation: boxShake 0.4s 4;
+}
+
+@keyframes boxShake {
+  0%,100% { transform: rotate(0); }
+  25%     { transform: rotate(-8deg); }
+  75%     { transform: rotate(8deg); }
+}
+
+.reveal-card {
+  display: inline-block;
+  padding: 28px 22px;
+  border-radius: 18px;
+  border: 3px solid;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02));
+  text-align: center;
+  animation: cardReveal 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  min-width: 220px;
+}
+
+@keyframes cardReveal {
+  0%   { transform: scale(0) rotate(180deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+.reveal-card .reveal-emoji {
+  font-size: 5em;
+  filter: drop-shadow(0 4px 14px currentColor);
+}
+
+.reveal-card .reveal-name {
+  font-family: "Cinzel", serif;
+  font-size: 1.35em;
+  font-weight: 800;
+  margin-top: 8px;
+  letter-spacing: 2px;
+}
+
+.reveal-card .reveal-rarity {
+  font-size: 0.85em;
+  letter-spacing: 4px;
+  font-weight: 800;
+  margin-top: 4px;
+}
+
+.reveal-card .reveal-desc {
+  font-size: 0.85em;
+  color: rgba(255,255,255,0.7);
+  margin-top: 10px;
+  line-height: 1.5;
+  max-width: 240px;
+}
+
+.reveal-new {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: var(--crimson);
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.7em;
+  font-weight: 900;
+  letter-spacing: 1px;
+  animation: bounce 0.6s infinite alternate;
+}
+
+.reveal-dup {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: var(--emerald);
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.7em;
+  font-weight: 700;
+}
+
+@keyframes bounce {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-3px); }
+}
+
+.modal-close-btn {
+  display: block;
+  margin: 20px auto 0;
+  padding: 12px 36px;
+  background: linear-gradient(135deg, var(--gold), #ff8a3a);
+  border: none;
+  border-radius: 50px;
+  font-size: 1em;
+  font-weight: 800;
+  color: #1a1a2e;
+  cursor: pointer;
+  letter-spacing: 2px;
+  font-family: inherit;
+}
+
+/* ─────────────── 反饋訊息 ─────────────── */
+.toast {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.85);
+  border: 1px solid rgba(255,206,58,0.4);
+  padding: 12px 20px;
+  border-radius: 50px;
+  font-weight: 700;
+  z-index: 999;
+  animation: toastIn 0.3s;
+  white-space: nowrap;
+}
+
+.toast.gold { color: var(--gold); }
+.toast.gem  { color: var(--azure); }
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 20px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* ─────────────── 底部導航 ─────────────── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  background: rgba(11,14,31,0.95);
+  backdrop-filter: blur(15px);
+  border-top: 1px solid rgba(255,206,58,0.3);
+  z-index: 100;
+}
+
+.nav-btn {
+  flex: 1;
+  padding: 12px 4px;
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,0.5);
+  text-align: center;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.7em;
+  font-weight: 700;
+  letter-spacing: 1px;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.nav-btn .nav-icon {
+  font-size: 1.5em;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.nav-btn.active {
+  color: var(--gold);
+}
+
+.nav-btn.active::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 30px; height: 2px;
+  background: var(--gold);
+  border-radius: 0 0 3px 3px;
+}
+
+/* ─────────────── 結算畫面 ─────────────── */
+.victory-screen {
+  text-align: center;
+  padding: 30px 20px;
+  background: radial-gradient(ellipse at center, rgba(255,206,58,0.15) 0%, transparent 60%);
+}
+
+.victory-screen .vic-trophy {
+  font-size: 5em;
+  filter: drop-shadow(0 4px 16px rgba(255,206,58,0.6));
+  animation: trophyShine 1.5s infinite alternate;
+}
+
+@keyframes trophyShine {
+  from { filter: drop-shadow(0 4px 16px rgba(255,206,58,0.4)); }
+  to   { filter: drop-shadow(0 4px 24px rgba(255,206,58,0.9)); }
+}
+
+.victory-screen h2 {
+  font-family: "Cinzel", serif;
+  font-size: 1.6em;
+  font-weight: 800;
+  letter-spacing: 4px;
+  margin: 8px 0;
+  background: linear-gradient(180deg, #ffce3a, #ff8a3a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.reward-list {
+  display: inline-block;
+  margin: 15px auto;
+  text-align: left;
+  background: rgba(0,0,0,0.4);
+  padding: 14px 22px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,206,58,0.3);
+}
+
+.reward-list .reward-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  font-weight: 700;
+  font-size: 1em;
+}
+
+.reward-list .reward-row .icon { font-size: 1.4em; }
+
+.defeat-screen {
+  text-align: center;
+  padding: 30px 20px;
+}
+
+.defeat-screen .def-icon { font-size: 5em; opacity: 0.5; }
+.defeat-screen h2 {
+  font-family: "Cinzel", serif;
+  color: var(--crimson);
+  letter-spacing: 4px;
+  margin: 10px 0;
+}
+
+.defeat-screen p {
+  color: rgba(255,255,255,0.7);
+  font-size: 0.9em;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+/* ─────────────── 共用按鈕 ─────────────── */
+.btn-primary {
+  display: inline-block;
+  padding: 12px 28px;
+  background: linear-gradient(135deg, var(--gold), #ff8a3a);
+  border: none;
+  border-radius: 50px;
+  font-size: 1em;
+  font-weight: 800;
+  color: #1a1a2e;
+  cursor: pointer;
+  letter-spacing: 2px;
+  font-family: inherit;
+  box-shadow: 0 4px 16px rgba(255,206,58,0.3);
+  transition: all 0.2s;
+}
+
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(255,206,58,0.45); }
+
+.btn-secondary {
+  display: inline-block;
+  padding: 10px 24px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 50px;
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin: 5px;
+}
+
+.btn-secondary:hover { background: rgba(255,255,255,0.15); }
+
+/* 升級彈窗 */
+.levelup-modal {
+  text-align: center;
+  padding: 30px 20px;
+  background: linear-gradient(135deg, rgba(255,206,58,0.2), rgba(177,74,237,0.15));
+  border: 2px solid var(--gold);
+  border-radius: 20px;
+  max-width: 320px;
+  animation: levelupIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes levelupIn {
+  0%   { transform: scale(0.5) rotate(-10deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+.levelup-modal .lvl-icon {
+  font-size: 4em;
+  animation: spin 2s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin {
+  from { transform: rotate(0); }
+  to   { transform: rotate(360deg); }
+}
+
+.levelup-modal h2 {
+  font-family: "Cinzel", serif;
+  font-size: 1.8em;
+  background: linear-gradient(180deg, #ffce3a, #ff8a3a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 8px 0;
+  letter-spacing: 4px;
+}
+
+.levelup-modal .stat-up {
+  font-size: 0.95em;
+  color: rgba(255,255,255,0.9);
+  margin: 6px 0;
+}
+
+.levelup-modal .stat-up b { color: var(--gold); }
+
+/* 登入記錄 */
+.combat-log {
+  background: rgba(0,0,0,0.3);
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin: 8px 0;
+  font-size: 0.78em;
+  color: rgba(255,255,255,0.6);
+  text-align: center;
+  min-height: 1.2em;
+}
+
+.combat-log.flash {
+  animation: logFlash 0.4s;
+}
+
+@keyframes logFlash {
+  0% { background: rgba(255,206,58,0.3); }
+  100% { background: rgba(0,0,0,0.3); }
+}
+
+/* 額外提示 */
+.tutorial-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 20px;
+}
+
+.tutorial-overlay.hidden { display: none; }
+
+.tutorial-card {
+  background: linear-gradient(135deg, rgba(255,206,58,0.15), rgba(177,74,237,0.1));
+  border: 2px solid var(--gold);
+  border-radius: 20px;
+  padding: 24px;
+  max-width: 360px;
+  text-align: center;
+}
+
+.tutorial-card h2 {
+  font-family: "Cinzel", serif;
+  color: var(--gold);
+  margin-bottom: 12px;
+  letter-spacing: 3px;
+}
+
+.tutorial-card p {
+  font-size: 0.92em;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.85);
+  margin-bottom: 12px;
+}
+
+.tutorial-card .step-emoji {
+  font-size: 3em;
+  margin-bottom: 8px;
+}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div id="app">
+
+  <!-- ════════════════ HUD ════════════════ -->
+  <div class="hud" id="hud">
+    <div class="hud-row">
+      <div class="hud-stat">
+        <span class="lvl-badge">Lv <span id="lvlVal">1</span></span>
+        <span id="heroName">勇者小明</span>
+      </div>
+      <div style="display:flex; gap: 8px;">
+        <span class="hud-stat gold-pill">
+          <span class="icon">🪙</span><span id="goldVal">0</span>
+        </span>
+        <span class="hud-stat gem-pill">
+          <span class="icon">💎</span><span id="gemVal">0</span>
+        </span>
+      </div>
+    </div>
+    <div class="bar-row">
+      <span class="label">HP</span>
+      <div class="bar-track"><div class="bar-fill hp" id="hpBar" style="width:100%"></div></div>
+      <span class="bar-value" id="hpText">5/5</span>
+    </div>
+    <div class="bar-row">
+      <span class="label">EXP</span>
+      <div class="bar-track"><div class="bar-fill xp" id="xpBar" style="width:0%"></div></div>
+      <span class="bar-value" id="xpText">0/20</span>
+    </div>
+  </div>
+
+  <!-- ════════════════ 主畫面 ════════════════ -->
+  <div class="view" id="view-home">
+    <div class="title-banner">
+      <h1>數學勇者傳說</h1>
+      <div class="ornament">⚔ ✦ ⚔</div>
+      <div class="subtitle">MATH QUEST · ADVENTURE</div>
+    </div>
+
+    <div class="hero-stage">
+      <div class="hero-emoji">🦸‍♂️</div>
+      <div class="name-plate" id="heroNamePlate">勇者小明</div>
+    </div>
+
+    <div class="menu-grid">
+      <button class="menu-btn featured" onclick="showView('chapters')">
+        <span class="menu-icon">🗺️</span>
+        <span class="menu-label">冒險地圖</span>
+        <div class="menu-sub">挑戰魔物</div>
+      </button>
+      <button class="menu-btn" onclick="showView('shop')">
+        <span class="menu-icon">🎁</span>
+        <span class="menu-label">神秘商店</span>
+        <div class="menu-sub">抽取盲盒</div>
+      </button>
+      <button class="menu-btn" onclick="showView('cards')">
+        <span class="menu-icon">📜</span>
+        <span class="menu-label">魔物卡冊</span>
+        <div class="menu-sub" id="cardsSub">0 / 18 收集</div>
+      </button>
+      <button class="menu-btn" onclick="showView('settings')">
+        <span class="menu-icon">⚙️</span>
+        <span class="menu-label">勇者紀錄</span>
+        <div class="menu-sub" id="statsSub">戰績統計</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ════════════════ 章節地圖 ════════════════ -->
+  <div class="view hidden" id="view-chapters">
+    <div class="title-banner">
+      <h1>冒險地圖</h1>
+      <div class="ornament">━━━ ◈ ━━━</div>
+    </div>
+    <div class="chapter-list" id="chapterList"></div>
+  </div>
+
+  <!-- ════════════════ 怪物選擇 ════════════════ -->
+  <div class="view hidden" id="view-monsters">
+    <div class="title-banner">
+      <h1 id="chapTitle">章節</h1>
+      <div class="subtitle" id="chapSubtitle">選擇魔物挑戰</div>
+    </div>
+    <div class="monster-select-list" id="monsterList"></div>
+  </div>
+
+  <!-- ════════════════ 戰鬥畫面 ════════════════ -->
+  <div class="view hidden" id="view-battle">
+    <div class="battle-stage" id="battleStage">
+      <div class="monster-display" id="monsterEmoji">🐉</div>
+      <div class="monster-name" id="battleMonsterName">魔物名</div>
+      <div class="monster-hp-track">
+        <div class="monster-hp-fill" id="monHpBar" style="width:100%"></div>
+        <div class="monster-hp-text" id="monHpText">100 / 100</div>
+      </div>
+    </div>
+
+    <div class="combat-log" id="combatLog">準備戰鬥！</div>
+
+    <div class="battle-strip">
+      <span>戰鬥題目 <span id="qIdx">1</span> / <span id="qTotal">5</span></span>
+      <span class="combo zero" id="comboBadge">連擊 0</span>
+    </div>
+
+    <div id="battleQuestion"></div>
+
+    <div style="margin-top: 20px; text-align: center;">
+      <button class="btn-secondary" onclick="exitBattle()">⬅ 撤退</button>
+    </div>
+  </div>
+
+  <!-- ════════════════ 卡冊 ════════════════ -->
+  <div class="view hidden" id="view-cards">
+    <div class="title-banner">
+      <h1>魔物卡冊</h1>
+      <div class="ornament">━━━ ✦ ━━━</div>
+    </div>
+    <div class="cards-stats" id="cardsStats"></div>
+    <div class="cards-grid" id="cardsGrid"></div>
+  </div>
+
+  <!-- ════════════════ 商店 ════════════════ -->
+  <div class="view hidden" id="view-shop">
+    <div class="title-banner">
+      <h1>神秘商店</h1>
+      <div class="ornament">━━━ ◈ ━━━</div>
+    </div>
+    <div class="shop-banner">
+      用戰鬥獲得的 <b>🪙金幣</b> 抽取盲盒，獲得珍貴卡片！<br>
+      開出重複卡片可獲贈 <b>🪙金幣</b> 補償。
+    </div>
+    <div class="box-list">
+      <div class="box-item" onclick="openBox('common')">
+        <div class="box-icon">📦</div>
+        <div class="box-name">青銅寶箱</div>
+        <div class="box-desc">大概率普通卡，少量稀有卡</div>
+        <div class="box-price">🪙 50 金幣</div>
+      </div>
+      <div class="box-item silver" onclick="openBox('silver')">
+        <div class="box-icon">🎁</div>
+        <div class="box-name">白銀寶箱</div>
+        <div class="box-desc">必出稀有以上卡，含史詩機率</div>
+        <div class="box-price">🪙 200 金幣</div>
+      </div>
+      <div class="box-item golden" onclick="openBox('golden')">
+        <div class="box-icon">👑</div>
+        <div class="box-name">黃金寶箱</div>
+        <div class="box-desc">必出史詩，有機會獲得傳說卡！</div>
+        <div class="box-price">🪙 500 金幣</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ 設定 ════════════════ -->
+  <div class="view hidden" id="view-settings">
+    <div class="title-banner">
+      <h1>勇者紀錄</h1>
+      <div class="ornament">━━━ ◈ ━━━</div>
+    </div>
+    <div id="statsContent" style="background:rgba(255,255,255,0.05); border-radius:14px; padding:20px;"></div>
+
+    <div style="text-align:center; margin-top: 22px;">
+      <button class="btn-secondary" onclick="renameHero()">✏️ 修改勇者名</button>
+      <button class="btn-secondary" onclick="resetGame()" style="border-color: rgba(230,57,70,0.6); color:#ff8a8a;">⚠️ 重新開始</button>
+    </div>
+  </div>
+
+  <!-- ════════════════ 結算 ════════════════ -->
+  <div class="view hidden" id="view-victory"></div>
+
+</div>
+
+<!-- 底部導航 -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-view="home" onclick="showView('home')">
+    <span class="nav-icon">🏰</span>主城
+  </button>
+  <button class="nav-btn" data-view="chapters" onclick="showView('chapters')">
+    <span class="nav-icon">🗺️</span>地圖
+  </button>
+  <button class="nav-btn" data-view="cards" onclick="showView('cards')">
+    <span class="nav-icon">📜</span>卡冊
+  </button>
+  <button class="nav-btn" data-view="shop" onclick="showView('shop')">
+    <span class="nav-icon">🎁</span>商店
+  </button>
+</nav>
+
+<!-- 盲盒開啟彈窗 -->
+<div class="modal-overlay hidden" id="boxModal">
+  <div class="box-open-stage" id="boxStage"></div>
+</div>
+
+<!-- 升級彈窗 -->
+<div class="modal-overlay hidden" id="lvlModal"></div>
+
+<!-- 教學首次彈窗 -->
+<div class="tutorial-overlay hidden" id="tutorial">
+  <div class="tutorial-card">
+    <div class="step-emoji">⚔️</div>
+    <h2>歡迎，勇者！</h2>
+    <p>數學王國被「混亂魔王」入侵了！只有解開所有數學謎題，才能擊敗魔物，恢復王國秩序。</p>
+    <p>每答對一題就能<b style="color:var(--gold);">攻擊魔物</b>；答錯則會<b style="color:var(--crimson);">被反擊扣血</b>。連續答對能造成<b style="color:var(--gold);">連擊傷害</b>！</p>
+    <p>擊敗魔物可獲得 <b>🪙金幣</b> 和 <b>📜卡片</b>，去商店抽盲盒收集稀有卡吧！</p>
+    <button class="btn-primary" onclick="closeTutorial()">開始冒險 ⚔</button>
+  </div>
+</div>
+
+<script>
+// ═════════════════════════════════════════════
+// ║                 遊戲資料                    ║
+// ═════════════════════════════════════════════
+
+// ── 章節 ──
+var CHAPTERS = [
+  {
+    id: 1,
+    name: '數據森林',
+    emoji: '🌲',
+    desc: '神秘的森林深處，魔物們持守著棒形圖之謎。',
+    monsters: ['m01', 'm02', 'm03', 'm04', 'b01']
+  },
+  {
+    id: 2,
+    name: '算式平原',
+    emoji: '⛰️',
+    desc: '平原上飄散著加減符號的怪物，挑戰你的計算速度。',
+    monsters: ['m05', 'm06', 'm07', 'm08', 'b02']
+  },
+  {
+    id: 3,
+    name: '括號迷宮',
+    emoji: '🏰',
+    desc: '充滿圓括號陷阱的高塔，混亂魔王正在頂層等候。',
+    monsters: ['m09', 'm10', 'm11', 'm12', 'b03']
+  }
+];
+
+// ── 魔物 ──
+var MONSTERS = {
+  // 第一章：棒形圖
+  'm01': { name:'數據史萊姆', emoji:'🟢', hp:30, gold:25, xp:8,  qType:'barRead',  qCount:3, dropCard:'c01' },
+  'm02': { name:'頻數蝙蝠',   emoji:'🦇', hp:40, gold:30, xp:10, qType:'barRead',  qCount:4, dropCard:'c02' },
+  'm03': { name:'棒形哥布林', emoji:'👺', hp:50, gold:35, xp:12, qType:'barTable', qCount:4, dropCard:'c03' },
+  'm04': { name:'橫軸蛇',     emoji:'🐍', hp:60, gold:40, xp:15, qType:'barRead',  qCount:4, dropCard:'c04' },
+  'b01': { name:'棒形巨魔王', emoji:'👹', hp:100,gold:80, xp:30, qType:'barTable', qCount:6, dropCard:'c13', boss:true },
+
+  // 第二章：加減 & 乘加減
+  'm05': { name:'加號精靈',   emoji:'➕', hp:45, gold:35, xp:12, qType:'addSub',   qCount:4, dropCard:'c05' },
+  'm06': { name:'減號惡魔',   emoji:'😈', hp:55, gold:40, xp:14, qType:'addSub',   qCount:4, dropCard:'c06' },
+  'm07': { name:'乘號狼人',   emoji:'🐺', hp:65, gold:45, xp:16, qType:'mulMix',   qCount:4, dropCard:'c07' },
+  'm08': { name:'四位數巨人', emoji:'🧌', hp:75, gold:55, xp:20, qType:'addSub',   qCount:5, dropCard:'c08' },
+  'b02': { name:'混合運算之王',emoji:'😡', hp:130,gold:100,xp:40, qType:'mulMix',   qCount:6, dropCard:'c14', boss:true },
+
+  // 第三章：括號 & 應用題
+  'm09': { name:'圓括號妖', emoji:'🔮', hp:70, gold:50, xp:18, qType:'bracket',  qCount:4, dropCard:'c09' },
+  'm10': { name:'迷宮蜘蛛', emoji:'🕷️', hp:80, gold:55, xp:20, qType:'bracket',  qCount:4, dropCard:'c10' },
+  'm11': { name:'應用題章魚',emoji:'🐙', hp:85, gold:60, xp:22, qType:'word',     qCount:4, dropCard:'c11' },
+  'm12': { name:'巨大括號', emoji:'🦂', hp:90, gold:65, xp:25, qType:'bracket',  qCount:5, dropCard:'c12' },
+  'b03': { name:'混亂魔王', emoji:'👑', hp:200,gold:200,xp:80, qType:'word',     qCount:8, dropCard:'c15', boss:true, finalBoss:true }
+};
+
+// ── 卡片庫 ──
+var CARDS = [
+  // 普通 (對應 m01-m04, m05-m08, m09-m12)
+  { id:'c01', name:'數據史萊姆',   emoji:'🟢', rarity:'common', desc:'森林中常見的軟綿綿生物，喜愛收集數字。' },
+  { id:'c02', name:'頻數蝙蝠',     emoji:'🦇', rarity:'common', desc:'夜行性魔物，能感應數據的密度。' },
+  { id:'c03', name:'棒形哥布林',   emoji:'👺', rarity:'common', desc:'手持棒狀武器的森林居民。' },
+  { id:'c04', name:'橫軸蛇',       emoji:'🐍', rarity:'common', desc:'橫向爬行於坐標之間的滑溜魔物。' },
+  { id:'c05', name:'加號精靈',     emoji:'➕', rarity:'common', desc:'天生樂觀，總是把數字加在一起。' },
+  { id:'c06', name:'減號惡魔',     emoji:'😈', rarity:'common', desc:'喜歡偷走別人的數字。' },
+  { id:'c07', name:'乘號狼人',     emoji:'🐺', rarity:'common', desc:'月圓之夜會變身，傷害倍增。' },
+  { id:'c08', name:'四位數巨人',   emoji:'🧌', rarity:'common', desc:'身軀龐大，數值高達四位。' },
+  { id:'c09', name:'圓括號妖',     emoji:'🔮', rarity:'common', desc:'能用括號改變運算的次序。' },
+  { id:'c10', name:'迷宮蜘蛛',     emoji:'🕷️', rarity:'common', desc:'在括號迷宮中編織陷阱網。' },
+  { id:'c11', name:'應用題章魚',   emoji:'🐙', rarity:'common', desc:'用八隻觸手同時計算不同題目。' },
+  { id:'c12', name:'巨大括號',     emoji:'🦂', rarity:'common', desc:'尾部能像括號般夾住敵人。' },
+
+  // 稀有 (Boss 卡)
+  { id:'c13', name:'棒形巨魔王',   emoji:'👹', rarity:'rare', desc:'統治數據森林的暴君，揮舞巨大的長條棒形圖。' },
+  { id:'c14', name:'混合運算之王', emoji:'😡', rarity:'rare', desc:'掌管平原的霸主，能同時施展四則運算。' },
+  { id:'c15', name:'混亂魔王',     emoji:'👑', rarity:'rare', desc:'三大章節的最終首領，將數學王國捲入混亂。' },
+
+  // 史詩 (盲盒專屬)
+  { id:'c16', name:'數學賢者',     emoji:'🧙‍♂️', rarity:'epic', desc:'傳說中精通所有運算法則的智者。' },
+  { id:'c17', name:'守護神獸',     emoji:'🦁', rarity:'epic', desc:'守護算式平衡的神聖野獸。' },
+  { id:'c18', name:'時光精靈',     emoji:'🦋', rarity:'epic', desc:'能讓計算速度倍增的稀有精靈。' },
+
+  // 傳說 (盲盒超稀有)
+  { id:'c19', name:'數學女神',     emoji:'👸', rarity:'legend', desc:'掌管所有數字的至高神祇，光芒萬丈。' },
+  { id:'c20', name:'勇者之劍',     emoji:'⚔️', rarity:'legend', desc:'唯有真正的數學勇者才能舉起的傳說武器。' }
+];
+
+// ── 棒形圖數據集 ──
+var BAR_DATASETS = [
+  { title:'同學最愛的運動', yLabel:'人數', xLabel:'運動', items:[
+    {name:'足球', value:10, emoji:'⚽'},
+    {name:'籃球', value:8,  emoji:'🏀'},
+    {name:'羽毛球',value:6, emoji:'🏸'},
+    {name:'乒乓球',value:4, emoji:'🏓'}
+  ], unit:2 },
+  { title:'最愛的水果',     yLabel:'人數', xLabel:'水果', items:[
+    {name:'蘋果', value:7, emoji:'🍎'},
+    {name:'香蕉', value:5, emoji:'🍌'},
+    {name:'橙',   value:3, emoji:'🍊'},
+    {name:'西瓜', value:9, emoji:'🍉'}
+  ], unit:1 },
+  { title:'運動會獎牌數',   yLabel:'獎牌', xLabel:'隊伍', items:[
+    {name:'紅隊', value:8, emoji:'🔴'},
+    {name:'藍隊', value:6, emoji:'🔵'},
+    {name:'綠隊', value:10,emoji:'🟢'},
+    {name:'黃隊', value:4, emoji:'🟡'}
+  ], unit:2 },
+  { title:'最愛的科目',     yLabel:'人數', xLabel:'科目', items:[
+    {name:'數學', value:6, emoji:'🔢'},
+    {name:'中文', value:4, emoji:'📖'},
+    {name:'英文', value:5, emoji:'🔤'},
+    {name:'體育', value:9, emoji:'⚽'}
+  ], unit:1 }
+];
+
+// ── 應用題模板 ──
+var WORD_TEMPLATES = [
+  function() {
+    var a=rnd(3,7), b=rnd(4,9), c=rnd(5,30);
+    return {
+      story: '學校共有 <span class="hl">'+a+'</span> 班，每班 <span class="hl">'+b+'</span> 張桌子，走廊另有 <span class="hl">'+c+'</span> 張。學校共有多少張桌子？',
+      ans: a*b+c, range:10
+    };
+  },
+  function() {
+    var a=rnd(3,8), b=rnd(4,9);
+    return {
+      story: '小明有 <span class="hl">'+(a*b+10)+'</span> 元，買了 <span class="hl">'+a+'</span> 本書，每本 <span class="hl">'+b+'</span> 元。還剩多少元？',
+      ans: 10, range:5
+    };
+  },
+  function() {
+    var a=rnd(3,7), b=rnd(4,9), c=rnd(2,5), d=rnd(3,8);
+    return {
+      story: '甲班 <span class="hl">'+a+'</span> 組，每組 <span class="hl">'+b+'</span> 人；乙班 <span class="hl">'+c+'</span> 組，每組 <span class="hl">'+d+'</span> 人。兩班合共多少人？',
+      ans: a*b+c*d, range:8
+    };
+  },
+  function() {
+    var t=rnd(300,700), b=rnd(50,200), c=rnd(30,150);
+    return {
+      story: '圖書館有 <span class="hl">'+t+'</span> 本書，借出 <span class="hl">'+b+'</span> 本，新增 <span class="hl">'+c+'</span> 本。現在共有多少本？',
+      ans: t-b+c, range:20
+    };
+  },
+  function() {
+    var a=rnd(3,6), b=rnd(4,8), gone=rnd(5,15);
+    while(a*b<=gone) gone=rnd(2,8);
+    return {
+      story: '停車場 <span class="hl">'+a+'</span> 排，每排 <span class="hl">'+b+'</span> 個車位，已駛離 <span class="hl">'+gone+'</span> 架。現在剩多少架車？',
+      ans: a*b-gone, range:6
+    };
+  }
+];
+
+// ═════════════════════════════════════════════
+// ║                  遊戲狀態                   ║
+// ═════════════════════════════════════════════
+var DEFAULT_STATE = {
+  hero: '勇者小明',
+  level: 1,
+  xp: 0,
+  hp: 5,
+  maxHp: 5,
+  gold: 100,
+  gems: 0,
+  cards: [],
+  defeatedMonsters: [],
+  unlockedChapters: [1],
+  stats: { battles:0, correct:0, wrong:0, boxesOpened:0 },
+  tutorialDone: false
+};
+
+var state = loadState();
+
+// 儲存 / 讀取（容錯）
+function saveState() {
+  try { localStorage.setItem('mathQuestSave', JSON.stringify(state)); } catch(e){}
+}
+
+function loadState() {
+  try {
+    var s = localStorage.getItem('mathQuestSave');
+    if (s) {
+      var loaded = JSON.parse(s);
+      // 合併預設值（防止舊版檔案缺欄位）
+      var merged = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      for (var k in loaded) merged[k] = loaded[k];
+      if (!merged.stats) merged.stats = DEFAULT_STATE.stats;
+      return merged;
+    }
+  } catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
+// ═════════════════════════════════════════════
+// ║                  工具函數                   ║
+// ═════════════════════════════════════════════
+function rnd(min, max) { return Math.floor(Math.random()*(max-min+1))+min; }
+
+function shuffle(arr) {
+  for (var i=arr.length-1; i>0; i--) {
+    var j = Math.floor(Math.random()*(i+1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function wrongOpts(ans, range) {
+  var s = new Set(); s.add(ans);
+  var tries = 0;
+  while (s.size < 4 && tries < 100) {
+    tries++;
+    var w = ans + rnd(1, range)*(Math.random()>0.5?1:-1);
+    if (w >= 0 && w !== ans) s.add(w);
+  }
+  while (s.size < 4) { ans++; if(!s.has(ans)) s.add(ans); }
+  return shuffle(Array.from(s));
+}
+
+function colorExpr(s) {
+  return s
+    .replace(/\(/g,'<span class="bracket">(</span>')
+    .replace(/\)/g,'<span class="bracket">)</span>')
+    .replace(/×/g,'<span class="times">×</span>')
+    .replace(/\+/g,'<span class="plus">+</span>')
+    .replace(/−/g,'<span class="minus">−</span>');
+}
+
+function expReq(lvl) { return 20 + (lvl-1)*15; }
+
+// ═════════════════════════════════════════════
+// ║                  UI 更新                    ║
+// ═════════════════════════════════════════════
+function refreshHUD() {
+  document.getElementById('lvlVal').textContent  = state.level;
+  document.getElementById('heroName').textContent = state.hero;
+  document.getElementById('goldVal').textContent = state.gold;
+  document.getElementById('gemVal').textContent  = state.gems;
+  document.getElementById('hpBar').style.width = (state.hp/state.maxHp*100) + '%';
+  document.getElementById('hpText').textContent = state.hp + '/' + state.maxHp;
+  var req = expReq(state.level);
+  document.getElementById('xpBar').style.width = (state.xp/req*100) + '%';
+  document.getElementById('xpText').textContent = state.xp + '/' + req;
+
+  // 卡片計數
+  var sub = document.getElementById('cardsSub');
+  if (sub) sub.textContent = state.cards.length + ' / ' + CARDS.length + ' 收集';
+
+  var heroPlate = document.getElementById('heroNamePlate');
+  if (heroPlate) heroPlate.textContent = state.hero;
+}
+
+// ═════════════════════════════════════════════
+// ║                 視圖切換                    ║
+// ═════════════════════════════════════════════
+var currentView = 'home';
+
+function showView(name) {
+  currentView = name;
+  document.querySelectorAll('.view').forEach(function(v){ v.classList.add('hidden'); });
+  var target = document.getElementById('view-'+name);
+  if (target) target.classList.remove('hidden');
+
+  // 底部導航高亮
+  document.querySelectorAll('.nav-btn').forEach(function(b){
+    b.classList.toggle('active', b.dataset.view === name);
+  });
+
+  // 動態渲染
+  if (name === 'chapters') renderChapters();
+  if (name === 'cards')    renderCards();
+  if (name === 'settings') renderSettings();
+  refreshHUD();
+}
+
+// ═════════════════════════════════════════════
+// ║                  章節渲染                   ║
+// ═════════════════════════════════════════════
+function renderChapters() {
+  var html = '';
+  CHAPTERS.forEach(function(ch) {
+    var unlocked = state.unlockedChapters.indexOf(ch.id) !== -1;
+    var totalMons = ch.monsters.length;
+    var defeated = ch.monsters.filter(function(mid){ return state.defeatedMonsters.indexOf(mid) !== -1; }).length;
+    var pct = (defeated / totalMons * 100);
+    html += '<div class="chapter-card '+(unlocked?'unlocked':'locked')+'" '+(unlocked?'onclick="enterChapter('+ch.id+')"':'')+'>';
+    html += '<div class="chap-num">第 '+ch.id+' 章</div>';
+    html += '<div class="chap-name">'+ch.name+'</div>';
+    html += '<div class="chap-desc">'+ch.desc+'</div>';
+    html += '<div class="chap-progress"><span>進度</span>';
+    html += '<div class="prog-track"><div class="prog-fill" style="width:'+pct+'%"></div></div>';
+    html += '<span>'+defeated+'/'+totalMons+'</span></div>';
+    if (unlocked) html += '<div class="chap-emoji">'+ch.emoji+'</div>';
+    else html += '<div class="chap-lock">🔒</div>';
+    html += '</div>';
+  });
+  document.getElementById('chapterList').innerHTML = html;
+}
+
+function enterChapter(chId) {
+  var ch = CHAPTERS.find(function(c){ return c.id === chId; });
+  if (!ch) return;
+  document.getElementById('chapTitle').textContent = ch.name;
+  document.getElementById('chapSubtitle').textContent = ch.desc;
+
+  var html = '';
+  ch.monsters.forEach(function(mid) {
+    var mon = MONSTERS[mid];
+    var defeated = state.defeatedMonsters.indexOf(mid) !== -1;
+    var isBoss = mon.boss;
+    html += '<div class="monster-card '+(isBoss?'boss':'')+' '+(defeated?'defeated':'')+'" onclick="startBattle(\''+mid+'\')">';
+    html += '<div class="mon-emoji">'+mon.emoji+'</div>';
+    html += '<div class="mon-name">'+(isBoss?'⚔️ '+mon.name:mon.name)+'</div>';
+    html += '<div class="mon-status">'+(defeated?'✓ 已擊敗':'HP '+mon.hp+' · 🪙'+mon.gold)+'</div>';
+    html += '</div>';
+  });
+  document.getElementById('monsterList').innerHTML = html;
+
+  showView('monsters');
+}
+
+// ═════════════════════════════════════════════
+// ║                  戰鬥系統                   ║
+// ═════════════════════════════════════════════
+var battle = null;
+
+function startBattle(monsterId) {
+  if (state.hp <= 0) {
+    state.hp = state.maxHp;
+    refreshHUD();
+    saveState();
+  }
+
+  var mon = MONSTERS[monsterId];
+  battle = {
+    monsterId: monsterId,
+    monsterHp: mon.hp,
+    monsterMaxHp: mon.hp,
+    qIdx: 0,
+    qTotal: mon.qCount,
+    streak: 0,
+    answered: false,
+    currAns: null
+  };
+
+  document.getElementById('monsterEmoji').textContent = mon.emoji;
+  document.getElementById('battleMonsterName').textContent = mon.name;
+  document.getElementById('qTotal').textContent = mon.qCount;
+  updateMonsterHpBar();
+  updateCombatStrip();
+
+  loadBattleQuestion();
+  showView('battle');
+  setLog((mon.boss ? '⚔️ 強大的 ' : '👹 ')+mon.name+' 出現了！');
+}
+
+function exitBattle() {
+  if (confirm('確定要撤退嗎？戰鬥進度將會遺失。')) {
+    showView('chapters');
+  }
+}
+
+function updateMonsterHpBar() {
+  var pct = (battle.monsterHp / battle.monsterMaxHp * 100);
+  document.getElementById('monHpBar').style.width = pct + '%';
+  document.getElementById('monHpText').textContent = battle.monsterHp + ' / ' + battle.monsterMaxHp;
+  document.getElementById('qIdx').textContent = battle.qIdx + 1;
+}
+
+function updateCombatStrip() {
+  var b = document.getElementById('comboBadge');
+  if (battle.streak === 0) {
+    b.className = 'combo zero';
+    b.textContent = '連擊 0';
+  } else {
+    b.className = 'combo';
+    b.textContent = '連擊 ×' + battle.streak + (battle.streak>=3?' 🔥':'');
+  }
+}
+
+function setLog(text, flash) {
+  var l = document.getElementById('combatLog');
+  l.textContent = text;
+  if (flash) { l.classList.remove('flash'); void l.offsetWidth; l.classList.add('flash'); }
+}
+
+// ── 出題 ──
+function loadBattleQuestion() {
+  battle.answered = false;
+  var mon = MONSTERS[battle.monsterId];
+  var qData;
+
+  if (mon.qType === 'barRead')   qData = genBarRead();
+  if (mon.qType === 'barTable')  qData = genBarTable();
+  if (mon.qType === 'addSub')    qData = genAddSub();
+  if (mon.qType === 'mulMix')    qData = genMulMix();
+  if (mon.qType === 'bracket')   qData = genBracket();
+  if (mon.qType === 'word')      qData = genWord();
+
+  battle.currAns = qData.ans;
+
+  var html = qData.html;
+  html += '<div class="opts-grid">';
+  qData.opts.forEach(function(opt){
+    html += '<button class="opt-btn" onclick="answerBattle('+opt+', this)">'+opt+'</button>';
+  });
+  html += '</div>';
+
+  document.getElementById('battleQuestion').innerHTML = html;
+}
+
+// ── 棒形圖：闡釋 ──
+function genBarRead() {
+  var data = JSON.parse(JSON.stringify(BAR_DATASETS[rnd(0, BAR_DATASETS.length-1)]));
+  var colors = ['#FF6B6B','#4D96FF','#6BCB77','#FFD93D'];
+  data.items.forEach(function(it,i){ it.color = colors[i%colors.length]; });
+
+  var qTypes = [
+    { type:'max', text:'下面的棒形圖中，<b>哪一項最受歡迎</b>？' },
+    { type:'min', text:'下面的棒形圖中，<b>哪一項最少</b>？' },
+    { type:'value', text:'下面的棒形圖中，<b>'+data.items[0].emoji+' '+data.items[0].name+'</b> 是多少？' },
+    { type:'diff', text:'下面的棒形圖中，<b>'+data.items[0].name+'</b> 比 <b>'+data.items[1].name+'</b> 多多少？' }
+  ];
+  var q = qTypes[rnd(0,qTypes.length-1)];
+  var ans, opts;
+
+  if (q.type === 'max') {
+    var maxIt = data.items.reduce(function(a,b){return a.value>b.value?a:b;});
+    ans = maxIt.value;
+    // 用名字當答案，所以要包成數字選項—用差距取代
+    q.text = '下面的棒形圖中，<b>'+maxIt.emoji+' '+maxIt.name+'</b> 是多少？';
+    opts = wrongOpts(ans, data.unit*2);
+  } else if (q.type === 'min') {
+    var minIt = data.items.reduce(function(a,b){return a.value<b.value?a:b;});
+    ans = minIt.value;
+    q.text = '下面的棒形圖中，<b>'+minIt.emoji+' '+minIt.name+'</b> 是多少？';
+    opts = wrongOpts(ans, data.unit*2);
+  } else if (q.type === 'value') {
+    ans = data.items[0].value;
+    opts = wrongOpts(ans, data.unit*2);
+  } else if (q.type === 'diff') {
+    ans = Math.abs(data.items[0].value - data.items[1].value);
+    opts = wrongOpts(ans, data.unit*2);
+  }
+
+  var html = '<div class="q-card">'+q.text+'</div>';
+  html += renderMiniChart(data);
+  return { html: html, ans: ans, opts: opts };
+}
+
+// ── 棒形圖：頻數表 ──
+function genBarTable() {
+  var data = JSON.parse(JSON.stringify(BAR_DATASETS[rnd(0, BAR_DATASETS.length-1)]));
+  var colors = ['#FF6B6B','#4D96FF','#6BCB77','#FFD93D'];
+  data.items.forEach(function(it,i){ it.color = colors[i%colors.length]; });
+
+  var target = data.items[rnd(0, data.items.length-1)];
+  var ans = target.value;
+
+  var html = '<div class="q-card">📋 看下面的棒形圖，<b>'+target.emoji+' '+target.name+'</b> 的頻數是多少？</div>';
+  html += renderMiniChart(data, false);
+  html += '<table class="freq-mini"><tr><th>'+data.xLabel+'</th><th>頻數</th></tr>';
+  data.items.forEach(function(it){
+    if (it.name === target.name) html += '<tr class="target-row"><td>'+it.emoji+' '+it.name+'</td><td class="qmark">？</td></tr>';
+    else html += '<tr><td>'+it.emoji+' '+it.name+'</td><td>'+it.value+'</td></tr>';
+  });
+  html += '</table>';
+
+  return { html: html, ans: ans, opts: wrongOpts(ans, data.unit*2) };
+}
+
+function renderMiniChart(data, showValues) {
+  if (showValues === undefined) showValues = true;
+  var maxVal = Math.max.apply(null, data.items.map(function(i){return i.value;}));
+  var unit = data.unit;
+  var maxScale = Math.max(unit, Math.ceil(maxVal/unit)*unit);
+  var ticks = maxScale/unit;
+
+  var yAxis = '';
+  for (var i=ticks; i>=0; i--) yAxis += '<div>'+(i*unit)+'</div>';
+
+  var bars = '', labels = '';
+  data.items.forEach(function(it){
+    var ht = (it.value/maxScale*100);
+    bars += '<div class="v-bar-col">';
+    if (showValues) bars += '<div class="v-bar-value">'+it.value+'</div>';
+    bars += '<div class="v-bar" style="height:'+ht+'%; background: linear-gradient(180deg,'+it.color+','+it.color+'aa);"></div></div>';
+    labels += '<div class="v-x-label-item"><div class="v-x-emoji">'+it.emoji+'</div><div class="v-x-name">'+it.name+'</div></div>';
+  });
+
+  return '<div class="chart-mini">' +
+    '<div class="chart-title">'+data.title+'</div>' +
+    '<div class="scale-info"><span class="pill">📏 一格代表 '+unit+' 個單位</span></div>' +
+    '<div class="vchart-frame">' +
+      '<div class="v-y-axis">'+yAxis+'</div>' +
+      '<div class="v-bars-zone">'+bars+'</div>' +
+      '<div class="v-x-labels">'+labels+'</div>' +
+      '<div class="v-x-title">'+data.xLabel+'</div>' +
+    '</div></div>';
+}
+
+// ── 加減混合 ──
+function genAddSub() {
+  var t = rnd(0,3), a, b, c, expr, ans;
+  if (t === 0) { a=rnd(100,500); b=rnd(50,300); c=rnd(20,200); ans=a+b+c; expr=a+' + '+b+' + '+c; }
+  else if (t === 1) { a=rnd(200,600); b=rnd(100,300); c=rnd(50,Math.min(a+b-1,400)); ans=a+b-c; expr=a+' + '+b+' − '+c; }
+  else if (t === 2) { a=rnd(300,800); b=rnd(50,250); c=rnd(20,200); ans=a-b+c; expr=a+' − '+b+' + '+c; }
+  else { b=rnd(50,200); c=rnd(30,150); a=b+c+rnd(50,300); ans=a-b-c; expr=a+' − '+b+' − '+c; }
+
+  var html = '<div class="q-card">⚡ 計算下面的算式，發動攻擊！</div>';
+  html += '<div class="expr-box">'+colorExpr(expr)+' = <span class="blank">?</span></div>';
+  return { html: html, ans: ans, opts: wrongOpts(ans, 15) };
+}
+
+// ── 乘加乘減 ──
+function genMulMix() {
+  var t = rnd(0,4), a, b, c, d, expr, ans;
+  if (t === 0) { a=rnd(2,9); b=rnd(2,9); c=rnd(5,50); ans=a*b+c; expr=a+' × '+b+' + '+c; }
+  else if (t === 1) { a=rnd(3,9); b=rnd(3,9); c=rnd(1,a*b-1); ans=a*b-c; expr=a+' × '+b+' − '+c; }
+  else if (t === 2) { a=rnd(2,9); b=rnd(2,9); c=rnd(5,50); ans=c+a*b; expr=c+' + '+a+' × '+b; }
+  else if (t === 3) { a=rnd(2,6); b=rnd(2,6); c=a*b+rnd(5,40); ans=c-a*b; expr=c+' − '+a+' × '+b; }
+  else { a=rnd(2,6); b=rnd(2,6); c=rnd(2,5); d=rnd(2,5); ans=a*b+c*d; expr=a+' × '+b+' + '+c+' × '+d; }
+
+  var html = '<div class="q-card">⚡ 先乘後加減，發動攻擊！</div>';
+  html += '<div class="battle-hint"><b>提示：</b>運算次序為先乘，後加減</div>';
+  html += '<div class="expr-box">'+colorExpr(expr)+' = <span class="blank">?</span></div>';
+  return { html: html, ans: ans, opts: wrongOpts(ans, Math.max(5, Math.floor(ans*0.2))) };
+}
+
+// ── 圓括號 ──
+function genBracket() {
+  var t = rnd(0,3), a, b, c, d, expr, ans;
+  if (t === 0) { a=rnd(3,15); b=rnd(3,15); c=rnd(2,8); ans=(a+b)*c; expr='('+a+' + '+b+') × '+c; }
+  else if (t === 1) { b=rnd(2,8); a=b+rnd(2,10); c=rnd(2,8); ans=(a-b)*c; expr='('+a+' − '+b+') × '+c; }
+  else if (t === 2) { a=rnd(2,8); b=rnd(3,12); c=rnd(3,12); ans=a*(b+c); expr=a+' × ('+b+' + '+c+')'; }
+  else { a=rnd(2,8); c=rnd(2,8); b=c+rnd(2,10); ans=a*(b-c); expr=a+' × ('+b+' − '+c+')'; }
+
+  var html = '<div class="q-card">⚡ 注意括號優先，發動連擊！</div>';
+  html += '<div class="battle-hint"><b>提示：</b>先處理括號內的運算</div>';
+  html += '<div class="expr-box">'+colorExpr(expr)+' = <span class="blank">?</span></div>';
+  return { html: html, ans: ans, opts: wrongOpts(ans, Math.max(5, Math.floor(ans*0.15))) };
+}
+
+// ── 應用題 ──
+function genWord() {
+  var t = WORD_TEMPLATES[rnd(0, WORD_TEMPLATES.length-1)]();
+  var html = '<div class="q-card">📖 '+t.story+'</div>';
+  html += '<div class="battle-hint"><b>提示：</b>仔細閱讀題目，找出正確的算式</div>';
+  return { html: html, ans: t.ans, opts: wrongOpts(t.ans, t.range) };
+}
+
+// ── 答題 ──
+function answerBattle(val, btn) {
+  if (battle.answered) return;
+  battle.answered = true;
+
+  document.querySelectorAll('.opt-btn').forEach(function(b){ b.disabled = true; });
+
+  var mon = MONSTERS[battle.monsterId];
+  var correct = (val === battle.currAns);
+  state.stats.battles += correct ? 0 : 0;
+
+  if (correct) {
+    btn.classList.add('correct');
+    state.stats.correct++;
+    battle.streak++;
+
+    // 計算傷害（連擊倍數）
+    var baseDmg = Math.ceil(battle.monsterMaxHp / battle.qTotal * 1.0);
+    var dmg = baseDmg + Math.max(0, battle.streak-1) * 3;
+    var crit = battle.streak >= 3;
+    if (crit) dmg = Math.ceil(dmg * 1.5);
+
+    battle.monsterHp = Math.max(0, battle.monsterHp - dmg);
+    showDamage(dmg, crit);
+    document.getElementById('monsterEmoji').classList.add('hit');
+    setTimeout(function(){
+      document.getElementById('monsterEmoji').classList.remove('hit');
+    }, 400);
+
+    setLog('⚔️ 攻擊命中！造成 '+dmg+' 點傷害'+(crit?' 暴擊！':''), true);
+
+    setTimeout(function(){
+      updateMonsterHpBar();
+      updateCombatStrip();
+      battle.qIdx++;
+
+      if (battle.monsterHp <= 0) {
+        // 怪物擊敗
+        setTimeout(victorySequence, 600);
+      } else if (battle.qIdx >= battle.qTotal) {
+        // 題目用完但怪物未死，繼續循環題目
+        battle.qIdx = 0;
+        loadBattleQuestion();
+      } else {
+        loadBattleQuestion();
+      }
+    }, 700);
+  } else {
+    btn.classList.add('wrong');
+    state.stats.wrong++;
+    battle.streak = 0;
+
+    // 找正確答案，標記
+    document.querySelectorAll('.opt-btn').forEach(function(b){
+      if (parseInt(b.textContent) === battle.currAns) b.classList.add('correct');
+    });
+
+    // 怪物反擊
+    state.hp = Math.max(0, state.hp - 1);
+    setLog('💔 攻擊失敗！'+mon.name+' 反擊扣 1 HP（正確答案：'+battle.currAns+'）');
+
+    document.getElementById('battleStage').style.animation = 'shake 0.4s';
+    setTimeout(function(){ document.getElementById('battleStage').style.animation = ''; }, 400);
+
+    refreshHUD();
+    saveState();
+    updateCombatStrip();
+
+    setTimeout(function(){
+      if (state.hp <= 0) {
+        defeatSequence();
+      } else {
+        battle.qIdx++;
+        if (battle.qIdx >= battle.qTotal) battle.qIdx = 0;
+        loadBattleQuestion();
+      }
+    }, 1500);
+  }
+}
+
+function showDamage(dmg, crit) {
+  var stage = document.getElementById('battleStage');
+  var rect = stage.getBoundingClientRect();
+  var float = document.createElement('div');
+  float.className = 'dmg-float' + (crit?' crit':'');
+  float.textContent = (crit?'-':'')+dmg;
+  float.style.left = '50%';
+  float.style.top  = '40%';
+  stage.appendChild(float);
+  setTimeout(function(){ if(float.parentNode) float.parentNode.removeChild(float); }, 1000);
+}
+
+// ── 勝利 ──
+function victorySequence() {
+  var mon = MONSTERS[battle.monsterId];
+  var goldGain = mon.gold;
+  var xpGain = mon.xp;
+  var firstDefeat = state.defeatedMonsters.indexOf(battle.monsterId) === -1;
+
+  if (firstDefeat) {
+    state.defeatedMonsters.push(battle.monsterId);
+    goldGain *= 2; // 首次擊敗雙倍金幣
+  }
+
+  state.gold += goldGain;
+  state.xp += xpGain;
+
+  // 卡片掉落（首次擊敗 100%，重複擊敗 30%）
+  var cardObtained = null;
+  if (firstDefeat || Math.random() < 0.3) {
+    if (state.cards.indexOf(mon.dropCard) === -1) {
+      state.cards.push(mon.dropCard);
+      cardObtained = mon.dropCard;
+    }
+  }
+
+  // Boss 額外獎勵
+  var gemGain = 0;
+  if (mon.boss) gemGain = mon.finalBoss ? 10 : 3;
+  state.gems += gemGain;
+
+  // 解鎖下一章節
+  if (mon.boss) {
+    var ch = CHAPTERS.find(function(c){
+      return c.monsters.indexOf(battle.monsterId) !== -1;
+    });
+    if (ch && state.unlockedChapters.indexOf(ch.id+1) === -1 && ch.id < CHAPTERS.length) {
+      state.unlockedChapters.push(ch.id+1);
+    }
+  }
+
+  // 升級檢查
+  var leveledUp = false;
+  while (state.xp >= expReq(state.level)) {
+    state.xp -= expReq(state.level);
+    state.level++;
+    state.maxHp++;
+    state.hp = state.maxHp;
+    leveledUp = true;
+  }
+
+  saveState();
+
+  // 顯示結算
+  var html = '<div class="victory-screen">';
+  html += '<div class="vic-trophy">'+(mon.boss?'👑':'🏆')+'</div>';
+  html += '<h2>'+(mon.boss?'BOSS 擊敗！':'勝利！')+'</h2>';
+  html += '<div style="color:rgba(255,255,255,0.7); margin: 6px 0 12px; font-size:0.9em;">擊敗了 '+mon.emoji+' '+mon.name+'</div>';
+  html += '<div class="reward-list">';
+  html += '<div class="reward-row"><span class="icon">🪙</span> 金幣 +'+goldGain+(firstDefeat?' <span style="color:var(--gold);font-size:0.85em;">(首戰雙倍！)</span>':'')+'</div>';
+  html += '<div class="reward-row"><span class="icon">⭐</span> 經驗 +'+xpGain+'</div>';
+  if (gemGain) html += '<div class="reward-row"><span class="icon">💎</span> 寶石 +'+gemGain+'</div>';
+  if (cardObtained) {
+    var card = CARDS.find(function(c){ return c.id === cardObtained; });
+    html += '<div class="reward-row"><span class="icon">📜</span> 新卡片：<span style="color:var(--gold);">'+card.emoji+' '+card.name+'</span></div>';
+  }
+  html += '</div>';
+  html += '<div style="margin-top: 18px;">';
+  html += '<button class="btn-primary" onclick="returnToChapters()">繼續冒險 →</button>';
+  html += '</div></div>';
+
+  document.getElementById('view-victory').innerHTML = html;
+  showView('victory');
+  refreshHUD();
+
+  if (leveledUp) setTimeout(showLevelUp, 1000);
+}
+
+function showLevelUp() {
+  var modal = document.getElementById('lvlModal');
+  modal.innerHTML = '<div class="levelup-modal">' +
+    '<div class="lvl-icon">⭐</div>' +
+    '<h2>LEVEL UP!</h2>' +
+    '<div class="stat-up">等級：<b>Lv '+(state.level-1)+' → Lv '+state.level+'</b></div>' +
+    '<div class="stat-up">最大 HP：<b>+1</b>（'+(state.maxHp-1)+' → '+state.maxHp+'）</div>' +
+    '<div class="stat-up" style="color:var(--azure);">HP 已完全恢復！</div>' +
+    '<button class="btn-primary" onclick="closeLvlModal()" style="margin-top: 16px;">確認</button>' +
+    '</div>';
+  modal.classList.remove('hidden');
+}
+
+function closeLvlModal() {
+  document.getElementById('lvlModal').classList.add('hidden');
+}
+
+// ── 戰敗 ──
+function defeatSequence() {
+  var html = '<div class="defeat-screen">';
+  html += '<div class="def-icon">💔</div>';
+  html += '<h2>戰敗了…</h2>';
+  html += '<p>勇者的 HP 歸零了…<br>不要灰心，回去主城補滿後再試！</p>';
+  html += '<button class="btn-primary" onclick="recoverAndExit()">回主城 🏰</button>';
+  html += '</div>';
+  document.getElementById('view-victory').innerHTML = html;
+  showView('victory');
+}
+
+function recoverAndExit() {
+  state.hp = state.maxHp;
+  refreshHUD();
+  saveState();
+  showView('home');
+}
+
+function returnToChapters() {
+  battle = null;
+  showView('chapters');
+}
+
+// ═════════════════════════════════════════════
+// ║                  卡冊渲染                   ║
+// ═════════════════════════════════════════════
+function renderCards() {
+  var byRarity = { common:[], rare:[], epic:[], legend:[] };
+  CARDS.forEach(function(c){ byRarity[c.rarity].push(c); });
+
+  var stats = '';
+  ['common','rare','epic','legend'].forEach(function(r){
+    var cnt = byRarity[r].filter(function(c){ return state.cards.indexOf(c.id) !== -1; }).length;
+    var nameMap = { common:'普通', rare:'稀有', epic:'史詩', legend:'傳說' };
+    var colorMap = { common:'var(--rare-common)', rare:'var(--rare-rare)', epic:'var(--rare-epic)', legend:'var(--rare-legend)' };
+    stats += '<div class="stat-item"><span class="v" style="color:'+colorMap[r]+'">'+cnt+'/'+byRarity[r].length+'</span><span class="l">'+nameMap[r]+'</span></div>';
+  });
+  document.getElementById('cardsStats').innerHTML = stats;
+
+  var html = '';
+  CARDS.forEach(function(c) {
+    var owned = state.cards.indexOf(c.id) !== -1;
+    var rarityMap = { common:'普', rare:'稀', epic:'史', legend:'傳' };
+    if (owned) {
+      html += '<div class="card-item unlocked-'+c.rarity+'" onclick="showCardDetail(\''+c.id+'\')">';
+      html += '<div class="card-rarity-tag">'+rarityMap[c.rarity]+'</div>';
+      html += '<div class="card-emoji">'+c.emoji+'</div>';
+      html += '<div class="card-name">'+c.name+'</div>';
+      html += '</div>';
+    } else {
+      html += '<div class="card-item locked">';
+      html += '<div class="card-emoji">❓</div>';
+      html += '<div class="card-name">??????</div>';
+      html += '</div>';
+    }
+  });
+  document.getElementById('cardsGrid').innerHTML = html;
+}
+
+function showCardDetail(cardId) {
+  var c = CARDS.find(function(x){ return x.id === cardId; });
+  if (!c) return;
+  var rarityName = { common:'普通', rare:'稀有', epic:'史詩', legend:'傳說' }[c.rarity];
+  var rarityColor = 'var(--rare-'+c.rarity+')';
+
+  var modal = document.getElementById('boxModal');
+  modal.innerHTML = '<div class="reveal-card" style="border-color:'+rarityColor+';color:'+rarityColor+'">' +
+    '<div class="reveal-emoji">'+c.emoji+'</div>' +
+    '<div class="reveal-name" style="color:'+rarityColor+'">'+c.name+'</div>' +
+    '<div class="reveal-rarity" style="color:'+rarityColor+'">「 '+rarityName+' 」</div>' +
+    '<div class="reveal-desc">'+c.desc+'</div>' +
+    '<button class="modal-close-btn" onclick="closeBoxModal()">關閉</button>' +
+    '</div>';
+  modal.classList.remove('hidden');
+}
+
+// ═════════════════════════════════════════════
+// ║                  盲盒系統                   ║
+// ═════════════════════════════════════════════
+var BOX_PRICES = { common:50, silver:200, golden:500 };
+var BOX_RATES = {
+  common: { common:0.7, rare:0.25, epic:0.045, legend:0.005 },
+  silver: { common:0.0, rare:0.7,  epic:0.27,  legend:0.03 },
+  golden: { common:0.0, rare:0.0,  epic:0.85,  legend:0.15 }
+};
+var BOX_NAMES = { common:'青銅寶箱', silver:'白銀寶箱', golden:'黃金寶箱' };
+var BOX_ICONS = { common:'📦', silver:'🎁', golden:'👑' };
+
+function openBox(type) {
+  var price = BOX_PRICES[type];
+  if (state.gold < price) {
+    showToast('🪙 金幣不足！需要 '+price+' 金幣', 'gold');
+    return;
+  }
+
+  state.gold -= price;
+  state.stats.boxesOpened++;
+
+  // 抽卡：依機率挑稀有度
+  var rates = BOX_RATES[type];
+  var roll = Math.random();
+  var picked = 'common';
+  var acc = 0;
+  ['legend','epic','rare','common'].forEach(function(r){
+    acc += rates[r];
+    if (roll < acc && picked === 'common' && r !== 'common') picked = r;
+  });
+  // 上面寫法有 bug，重寫：
+  picked = (function(){
+    var r = Math.random(), a = 0;
+    for (var k in rates) {
+      a += rates[k];
+      if (r < a) return k;
+    }
+    return 'common';
+  })();
+
+  // 從該稀有度抽一張卡
+  var pool = CARDS.filter(function(c){ return c.rarity === picked; });
+  var card = pool[rnd(0, pool.length-1)];
+
+  var alreadyOwned = state.cards.indexOf(card.id) !== -1;
+  var dupGold = 0;
+  if (alreadyOwned) {
+    // 重複返金幣補償
+    dupGold = { common:30, rare:120, epic:300, legend:800 }[picked];
+    state.gold += dupGold;
+  } else {
+    state.cards.push(card.id);
+  }
+
+  saveState();
+  refreshHUD();
+
+  // 開啟動畫
+  var modal = document.getElementById('boxModal');
+  var stage = document.getElementById('boxStage');
+  stage.innerHTML = '<div class="box-3d">'+BOX_ICONS[type]+'</div>';
+  modal.classList.remove('hidden');
+
+  setTimeout(function(){
+    var rarityColor = 'var(--rare-'+picked+')';
+    var rarityName = { common:'普通', rare:'稀有', epic:'史詩', legend:'傳說' }[picked];
+    var newTag = alreadyOwned
+      ? '<div class="reveal-dup">+🪙'+dupGold+'</div>'
+      : '<div class="reveal-new">★ NEW ★</div>';
+    stage.innerHTML = '<div class="reveal-card" style="border-color:'+rarityColor+';color:'+rarityColor+'">' +
+      newTag +
+      '<div class="reveal-emoji">'+card.emoji+'</div>' +
+      '<div class="reveal-name" style="color:'+rarityColor+'">'+card.name+'</div>' +
+      '<div class="reveal-rarity" style="color:'+rarityColor+'">「 '+rarityName+' 」</div>' +
+      '<div class="reveal-desc">'+card.desc+'</div>' +
+      '<button class="modal-close-btn" onclick="closeBoxModal()">收下！</button>' +
+      '</div>';
+
+    if (picked === 'legend' || picked === 'epic') {
+      // 大彩屑
+      legendaryConfetti();
+    }
+  }, 1500);
+}
+
+function closeBoxModal() {
+  document.getElementById('boxModal').classList.add('hidden');
+}
+
+function showToast(msg, cls) {
+  var t = document.createElement('div');
+  t.className = 'toast ' + (cls || '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); }, 2000);
+}
+
+// ═════════════════════════════════════════════
+// ║                  設定 / 統計                ║
+// ═════════════════════════════════════════════
+function renderSettings() {
+  var s = state.stats;
+  var acc = s.correct + s.wrong > 0 ? Math.round(s.correct/(s.correct+s.wrong)*100) : 0;
+  var html = '';
+  html += '<div style="margin-bottom: 16px;"><b style="color:var(--gold); letter-spacing: 2px;">📊 戰鬥統計</b></div>';
+  html += '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px;">';
+  html += '<div style="background:rgba(0,0,0,0.3); padding:12px; border-radius:10px; text-align:center;"><div style="font-size:1.6em; font-weight:800; color:var(--gold)">'+s.correct+'</div><div style="font-size:0.8em; color:rgba(255,255,255,0.6)">答對題數</div></div>';
+  html += '<div style="background:rgba(0,0,0,0.3); padding:12px; border-radius:10px; text-align:center;"><div style="font-size:1.6em; font-weight:800; color:var(--crimson)">'+s.wrong+'</div><div style="font-size:0.8em; color:rgba(255,255,255,0.6)">答錯題數</div></div>';
+  html += '<div style="background:rgba(0,0,0,0.3); padding:12px; border-radius:10px; text-align:center;"><div style="font-size:1.6em; font-weight:800; color:var(--azure)">'+acc+'%</div><div style="font-size:0.8em; color:rgba(255,255,255,0.6)">準確率</div></div>';
+  html += '<div style="background:rgba(0,0,0,0.3); padding:12px; border-radius:10px; text-align:center;"><div style="font-size:1.6em; font-weight:800; color:var(--violet)">'+s.boxesOpened+'</div><div style="font-size:0.8em; color:rgba(255,255,255,0.6)">開啟盲盒</div></div>';
+  html += '</div>';
+  html += '<div style="margin-bottom: 12px;"><b style="color:var(--gold); letter-spacing: 2px;">⚔️ 擊敗魔物</b></div>';
+  html += '<div style="font-size: 0.9em; color: rgba(255,255,255,0.7); margin-bottom: 4px;">已擊敗 '+state.defeatedMonsters.length+' / '+Object.keys(MONSTERS).length+' 隻魔物</div>';
+  document.getElementById('statsContent').innerHTML = html;
+
+  var sub = document.getElementById('statsSub');
+  if (sub) sub.textContent = '戰績 '+s.correct+'/'+ (s.correct+s.wrong);
+}
+
+function renameHero() {
+  var name = prompt('輸入新的勇者名稱（最多 8 字）：', state.hero);
+  if (name && name.length > 0 && name.length <= 8) {
+    state.hero = name;
+    saveState();
+    refreshHUD();
+    showToast('勇者名稱已更新！', 'gold');
+  }
+}
+
+function resetGame() {
+  if (confirm('⚠️ 確定要重新開始嗎？所有進度（卡片、金幣、等級）將會永久遺失！')) {
+    if (confirm('再確認一次！這個動作不能還原。')) {
+      try { localStorage.removeItem('mathQuestSave'); } catch(e){}
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      refreshHUD();
+      showView('home');
+      showToast('已重置進度！', 'gold');
+    }
+  }
+}
+
+// ═════════════════════════════════════════════
+// ║                  特效                        ║
+// ═════════════════════════════════════════════
+function legendaryConfetti() {
+  var cc = ['#ffce3a','#ff8a3a','#b14aed','#4cc9f0'];
+  for (var i=0; i<60; i++) {
+    (function(idx){
+      setTimeout(function(){
+        var el = document.createElement('div');
+        el.style.cssText = 'position:fixed; width:8px; height:8px; pointer-events:none; z-index:9999;';
+        el.style.background = cc[Math.floor(Math.random()*cc.length)];
+        el.style.left = (Math.random()*100)+'vw';
+        el.style.top = '-12px';
+        el.style.borderRadius = Math.random()>0.5 ? '50%' : '2px';
+        var rot = rnd(0,360);
+        el.style.transform = 'rotate('+rot+'deg)';
+        document.body.appendChild(el);
+        var dur = 2000 + Math.random()*1500;
+        el.animate([
+          { transform: 'rotate('+rot+'deg) translateY(0)', opacity:1 },
+          { transform: 'rotate('+(rot+720)+'deg) translateY('+(window.innerHeight+30)+'px)', opacity:0 }
+        ], { duration: dur, easing: 'ease-in' });
+        setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, dur);
+      }, idx*30);
+    })(i);
+  }
+}
+
+// 星空產生
+function makeStars() {
+  var c = document.getElementById('stars');
+  for (var i=0; i<60; i++) {
+    var s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.top  = Math.random()*100 + 'vh';
+    s.style.animationDelay = (Math.random()*3) + 's';
+    s.style.opacity = 0.2 + Math.random()*0.6;
+    c.appendChild(s);
+  }
+}
+
+// 教學
+function closeTutorial() {
+  document.getElementById('tutorial').classList.add('hidden');
+  state.tutorialDone = true;
+  saveState();
+}
+
+// ═════════════════════════════════════════════
+// ║                  啟動                        ║
+// ═════════════════════════════════════════════
+window.addEventListener('load', function() {
+  makeStars();
+  refreshHUD();
+  showView('home');
+  if (!state.tutorialDone) {
+    setTimeout(function(){
+      document.getElementById('tutorial').classList.remove('hidden');
+    }, 500);
+  }
+});
+</script>
+</body>
+</html>
